@@ -5,7 +5,6 @@ import os
 
 import motor.motor_asyncio
 from fastapi import FastAPI, Request, Depends
-from fastapi.responses import JSONResponse
 from pymongo.errors import PyMongoError
 from fastapi_users import FastAPIUsers, models
 from fastapi_users.db import MongoDBUserDatabase
@@ -139,19 +138,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
-
-
-@app.exception_handler(Exception)
-async def debug_exception_handler(request: Request, exc: Exception):
-    if os.getenv("DEBUG_ERRORS", "true").lower() != "true":
-        raise exc
-    return JSONResponse(
-        status_code=500,
-        content={
-            "error": exc.__class__.__name__,
-            "message": str(exc),
-        },
-    )
 
 
 # --- User Authentication Routes ----------------------------------------------

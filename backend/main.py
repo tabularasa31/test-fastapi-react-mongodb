@@ -5,6 +5,7 @@ import os
 
 import motor.motor_asyncio
 from fastapi import FastAPI, Request, Depends
+from pymongo.errors import PyMongoError
 from fastapi_users import FastAPIUsers, models
 from fastapi_users.db import MongoDBUserDatabase
 from fastapi_users.authentication import CookieAuthentication, JWTAuthentication
@@ -205,6 +206,22 @@ app.include_router(
     Please read Mongo Motor docs to perform async DB operations.
     Learn more https://motor.readthedocs.io/en/stable/
 """
+
+@app.get("/health/mongodb", tags=["health"])
+async def get_mongodb_health():
+    try:
+        await database.command("ping")
+    except PyMongoError as exc:
+        return {
+            "ok": False,
+            "error": exc.__class__.__name__,
+            "message": str(exc),
+        }
+    return {
+        "ok": True,
+        "database": database.name,
+        "users_collection": collection.name,
+    }
 
 @app.get("/custom-unprotected-route", tags=["unprotected-routes"])
 async def get_custom_unprotected_route():

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import os
+
 import motor.motor_asyncio
 from fastapi import FastAPI, Request, Depends
 from fastapi_users import FastAPIUsers, models
@@ -11,15 +13,18 @@ from fastapi_users.authentication import CookieAuthentication, JWTAuthentication
 # --- MongoDB Setup -----------------------------------------------------------
 
 # MongoDB Configurations
-DATABASE_URL = "mongodb://localhost:27017"
+DATABASE_URL = os.getenv(
+    "MONGODB_URL",
+    os.getenv("DATABASE_URL", "mongodb://localhost:27017"),
+)
 client = motor.motor_asyncio.AsyncIOMotorClient(
     DATABASE_URL, uuidRepresentation="standard"
 )
 # MongoDB database instance ("DB" by default, can be changed)
-database = client["DB"]
+database = client[os.getenv("MONGODB_DATABASE", "DB")]
 
 # MongoDB users collection instance ("users" by default, can be changed)
-collection = database["users"]
+collection = database[os.getenv("MONGODB_USERS_COLLECTION", "users")]
 
 
 # --- Users Collection Schema Setup -------------------------------------------
@@ -82,7 +87,7 @@ class UserDB(User, models.BaseUserDB):
 """
 
 # Secret Key (must be changed from "SECRET")
-SECRET = "SECRET"
+SECRET = os.getenv("SECRET_KEY", "SECRET")
 
 # Authentication Method JWT
 auth_backends = []
@@ -117,8 +122,12 @@ app = FastAPI()
 # Managing CORS for the React Frontend connections
 from fastapi.middleware.cors import CORSMiddleware
 origins = [
-    "http://localhost",
-    "http://localhost:3000"
+    origin.strip()
+    for origin in os.getenv(
+        "BACKEND_CORS_ORIGINS",
+        "http://localhost,http://localhost:3000",
+    ).split(",")
+    if origin.strip()
 ]
 
 app.add_middleware(

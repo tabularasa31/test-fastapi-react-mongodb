@@ -1,5 +1,7 @@
 import decodeJwt from 'jwt-decode';
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+
 class Auth {
   
   login = async (email, password) => {
@@ -16,7 +18,7 @@ class Auth {
     formData.append('username', email);
     formData.append('password', password);
     // Create request
-    const request = new Request('http://localhost:8000/auth/login', {
+    const request = new Request(`${API_URL}/auth/login`, {
       method: 'POST',
       body: formData,
     });
@@ -79,7 +81,7 @@ class Auth {
       "lastName": lastName,
     }
     // Create request
-    const request = new Request('http://localhost:8000/auth/register', {
+    const request = new Request(`${API_URL}/auth/register`, {
       method: 'POST',
       body: JSON.stringify(formData),
     });
@@ -118,7 +120,7 @@ class Auth {
   getUser = async () => {
     const token = localStorage.getItem('token');
     // Create request
-    const request = new Request('http://localhost:8000/auth/users/me', {
+    const request = new Request(`${API_URL}/auth/users/me`, {
       method: 'GET',
       headers: {'Authorization': `Bearer ${token}`}
     });

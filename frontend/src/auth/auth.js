@@ -84,6 +84,7 @@ class Auth {
     const request = new Request(`${API_URL}/auth/register`, {
       method: 'POST',
       body: JSON.stringify(formData),
+      headers: {'Content-Type': 'application/json'},
     });
     // Fetch request
     const response = await fetch(request);
